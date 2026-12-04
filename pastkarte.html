@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153b35">
+  <meta name="description" content="Droša un ērta EUR maksājuma veikšana.">
+  <title>Maksājuma veikšana</title>
+  <style>
+    :root {
+      --green: #153b35;
+      --green-2: #1e5b4e;
+      --ink: #172522;
+      --muted: #64736f;
+      --line: #e1e9e6;
+      --surface: #f5f8f6;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px 16px;
+      background: #f1f5f3; color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { max-width: 620px; margin: 0 auto; }
+    .card {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: 20px; overflow: hidden;
+      box-shadow: 0 12px 36px rgba(21,59,53,.08);
+    }
+    header { background: var(--green); color: white; padding: 30px 28px 26px; }
+    .eyebrow { margin: 0 0 8px; opacity: .8; font-size: .88rem; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2rem); line-height: 1.2; }
+    .company { margin: 10px 0 0; opacity: .88; }
+    .amount-panel { padding: 26px 28px 22px; border-bottom: 1px solid var(--line); }
+    .amount-label { color: var(--muted); font-size: .9rem; }
+    .amount { margin: 2px 0 0; font-size: 2.8rem; font-weight: 750; letter-spacing: -.04em; }
+    .description { color: var(--muted); margin: 4px 0 0; }
+    section { padding: 24px 28px; border-bottom: 1px solid var(--line); }
+    h2 { font-size: 1.15rem; margin: 0 0 14px; }
+    p { margin: 8px 0; }
+    .detail {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 10px 0; border-bottom: 1px solid #edf1ef;
+    }
+    .detail:last-child { border-bottom: 0; }
+    .detail-label { color: var(--muted); font-size: .9rem; }
+    .detail-value { font-weight: 620; overflow-wrap: anywhere; text-align: right; }
+    button, .pay-link {
+      border: 0; border-radius: 10px; padding: 11px 15px;
+      font: inherit; font-weight: 650; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background .15s ease, transform .15s ease;
+    }
+    button:active, .pay-link:active { transform: translateY(1px); }
+    .copy {
+      flex: 0 0 auto; background: #edf4f1; color: var(--green);
+      font-size: .85rem; padding: 8px 11px;
+    }
+    .copy:hover { background: #dcebe5; }
+    .pay-link {
+      width: 100%; background: var(--green-2); color: white;
+      min-height: 50px; margin-top: 8px;
+    }
+    .pay-link:hover { background: var(--green); }
+    .hint {
+      background: var(--surface); color: var(--muted);
+      border-radius: 10px; padding: 12px 14px; font-size: .9rem;
+      margin-top: 14px;
+    }
+    .notice { color: var(--muted); font-size: .88rem; }
+    footer { padding: 18px 28px 24px; color: var(--muted); font-size: .82rem; }
+    #copy-status { min-height: 1.4em; color: var(--green-2); font-size: .88rem; margin-top: 8px; }
+    @media (max-width: 480px) {
+      body { padding: 14px 10px; }
+      header, .amount-panel, section, footer { padding-left: 20px; padding-right: 20px; }
+      .detail { align-items: flex-start; }
+      .detail-value { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <header>
+      <p class="eyebrow">Maksājuma pieprasījums</p>
+      <h1>Maksājuma veikšana</h1>
+    </header>
+
+    <div class="amount-panel">
+      <div class="amount-label">Maksājamā summa</div>
+      <div class="amount" id="amount">15,00 €</div>
+      <p class="description" id="payment-description">[Maksājuma mērķis]</p>
+    </div>
+
+    <section>
+      <h2>1. Maksāt Swedbank internetbankā</h2>
+      <p>Spiediet pogu, lai atvērtu Swedbank maksājuma lapu.</p>
+      <a class="pay-link" id="provider-link" href="#" target="_blank" rel="noopener noreferrer">
+        Turpināt uz Swedbank maksājumu
+      </a>
+    </section>
+
+    <section>
+      <h2>2. Veikt bankas pārskaitījumu</h2>
+      <p class="notice">Ja nevēlaties izmantot internetbankas maksājuma saiti, varat veikt parastu SEPA pārskaitījumu, izmantojot zemāk norādīto informāciju.</p>
+
+      <div class="detail">
+        <div>
+          <div class="detail-label">Saņēmējs</div>
+          <div class="detail-value" id="beneficiary">[Saņēmēja nosaukums]</div>
+        </div>
+        <button class="copy" data-copy="beneficiary">Kopēt</button>
+      </div>
+      <div class="detail">
+        <div>
+          <div class="detail-label">IBAN</div>
+          <div class="detail-value" id="iban">[LV00....]</div>
+        </div>
+        <button class="copy" data-copy="iban">Kopēt</button>
+      </div>
+      <div class="detail">
+        <div>
+          <div class="detail-label">Summa</div>
+          <div class="detail-value" id="transfer-amount">5,00</div>
+        </div>
+        <button class="copy" data-copy="transfer-amount">Kopēt</button>
+      </div>
+      <div class="detail">
+        <div>
+          <div class="detail-label">Maksājuma mērķis</div>
+          <div class="detail-value" id="reference">[Maksājuma mērķis / atsauce]</div>
+        </div>
+        <button class="copy" data-copy="reference">Kopēt</button>
+      </div>
+      <p id="copy-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer>
+      <p>Saņemot maksājumu, tā izpilde tiks pārbaudīta manuāli. Šī lapa pati neapstiprina maksājuma saņemšanu.</p>
+    </footer>
+  </div>
+</main>
+
+<script>
+  const PAYMENT = {
+    amount: 15,
+    beneficiary: "YEVHENIIA CHYKMARENKO",
+    iban: "LV42HABA0551052405063",
+    paymentDescription: "Meistarklase",
+    providerLink: "https://www.swedbank.lv/pay?id=2xdm5maeba1up"
+  };
+
+  const setText = (id, value) => {
+    document.getElementById(id).textContent = value;
+  };
+
+  setText("amount", formatAmount(PAYMENT.amount, "€"));
+  setText("transfer-amount", formatAmount(PAYMENT.amount, ""));
+  setText("beneficiary", PAYMENT.beneficiary);
+  setText("iban", PAYMENT.iban);
+  setText("payment-description", PAYMENT.paymentDescription);
+  setText("reference", PAYMENT.paymentDescription);
+  document.getElementById("provider-link").href = PAYMENT.providerLink;
+
+  function formatAmount(value, suffix) {
+    return Number(value).toLocaleString("lv-LV", {
+      minimumFractionDigits: 2, maximumFractionDigits: 2
+    }) + " " + suffix;
+  }
+
+document.querySelectorAll("[data-copy]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const element = document.getElementById(button.dataset.copy);
+    const status = document.getElementById("copy-status");
+    if (!element || !status) return;
+
+    const value = element.textContent.trim();
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const area = document.createElement("textarea");
+        area.value = value;
+        area.style.position = "fixed";
+        area.style.top = "0";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        if (!ok) throw new Error("execCommand returned false");
+      }
+      status.textContent = "Nokopēts: " + value;
+    } catch {
+      status.textContent =
+        "Neizdevās automātiski nokopēt. Lūdzu, atlasiet un nokopējiet tekstu manuāli.";
+    }
+  });
+});
+</script>
+</body>
+</html>
